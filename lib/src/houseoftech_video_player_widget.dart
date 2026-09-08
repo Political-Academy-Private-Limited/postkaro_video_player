@@ -57,6 +57,7 @@ class HouseOfTechVideoPlayer extends StatefulWidget {
 
   /// for now only isLoading is working, progress wil be implemented in future
   final void Function(bool isLoading, double progress)? onStatusChanged;
+  final Widget? pauseIcon;
 
   ///
 
@@ -72,6 +73,7 @@ class HouseOfTechVideoPlayer extends StatefulWidget {
     this.videoRouteObserver,
     this.videoLoader,
     this.isMute = false,
+    this.pauseIcon,
   });
   @override
   State<HouseOfTechVideoPlayer> createState() => _HouseOfTechVideoPlayerState();
@@ -336,11 +338,12 @@ class _HouseOfTechVideoPlayerState extends State<HouseOfTechVideoPlayer>
             child: AnimatedOpacity(
               duration: const Duration(milliseconds: 200),
               opacity: _controller.isPlaying ? 0 : 1,
-              child: const Icon(
-                Icons.play_circle_fill,
-                size: 80,
-                color: Colors.white,
-              ),
+              child: widget.pauseIcon ??
+                  const Icon(
+                    Icons.play_circle_fill,
+                    size: 80,
+                    color: Colors.white,
+                  ),
             ),
           ),
       ],
