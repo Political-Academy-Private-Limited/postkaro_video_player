@@ -18,6 +18,8 @@ class _HotAnimationVideoState extends State<HotAnimationVideo> {
     // Keep original startOffset; outside push is applied in preview + export.
     return HotVideoPlayerOverlay(
       url: widget.animData.url,
+      onBeforeDownload: widget.animData.onBeforeDownload,
+      onBeforeShare: widget.animData.onBeforeShare,
       controller: widget.animData.controller,
       bottomStripe: widget.animData.bottomStripe,
       topStripe: widget.animData.topStripe,

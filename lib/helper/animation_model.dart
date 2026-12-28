@@ -72,6 +72,9 @@ class AnimationModel {
 
   final String? shareText;
 
+  final Future<bool> Function()? onBeforeDownload;
+  final Future<bool> Function()? onBeforeShare;
+
   AnimationModel({
     required this.url,
     this.controller,
@@ -111,5 +114,7 @@ class AnimationModel {
     this.overlayPosition1,
     this.onExportProgress,
     this.shareText,
+    this.onBeforeDownload,
+    this.onBeforeShare,
   });
 }
