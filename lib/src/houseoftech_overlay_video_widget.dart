@@ -35,6 +35,12 @@ class HotVideoPlayerOverlay extends StatefulWidget {
   /// You can use this to implement custom download logic.
   final VoidCallback? onDownload;
 
+  ///this is for before download
+  final Future<bool> Function()? onBeforeDownload;
+
+  ///this is for before share
+  final Future<bool> Function()? onBeforeShare;
+
   /// Callback triggered when the share action is pressed.
   ///
   /// Allows integration with share plugins or custom share logic.
@@ -191,6 +197,8 @@ class HotVideoPlayerOverlay extends StatefulWidget {
     this.overlayPosition1,
     this.onExportProgress,
     this.shareText,
+    this.onBeforeDownload,
+    this.onBeforeShare,
   });
 
   @override
@@ -271,14 +279,21 @@ class _HotVideoPlayerOverlayState extends State<HotVideoPlayerOverlay> {
   Future<void> _handleDownload() async {
     if (_isProcessing) return;
 
+    // Check whether the user is allowed to download.
+    if (widget.onBeforeDownload != null) {
+      final canDownload = await widget.onBeforeDownload!();
+
+      if (!canDownload) return;
+    }
+
     setState(() => _isProcessing = true);
 
     try {
       final path = await _processVideoWithOverlay();
 
       if (path != null) {
-        // Gal is platform-agnostic and handles saving to gallery on both iOS and Android.
         final hasAccess = await Gal.hasAccess();
+
         if (!hasAccess) {
           await Gal.requestAccess();
         }
@@ -302,6 +317,12 @@ class _HotVideoPlayerOverlayState extends State<HotVideoPlayerOverlay> {
   /// Handles the video sharing process.
   Future<void> _handleShare() async {
     if (_isProcessing) return;
+
+    // Check whether the user is allowed to download.
+    if (widget.onBeforeShare != null) {
+      final canShare = await widget.onBeforeShare!();
+      if (!canShare) return;
+    }
 
     setState(() => _isProcessing = true);
 
@@ -366,8 +387,9 @@ class _HotVideoPlayerOverlayState extends State<HotVideoPlayerOverlay> {
                   ),
                 if (widget.animatedOverlay != null && !isVideoLoading) ...[
                   AnimationWidget(
-                    animationType: (widget.animationData ?? _defaultAnimationData)
-                        .withOutsideStart(widget.animSize),
+                    animationType:
+                        (widget.animationData ?? _defaultAnimationData)
+                            .withOutsideStart(widget.animSize),
                     animatedOverlay: widget.animatedOverlay!,
                     controller: _controller,
                   ),
